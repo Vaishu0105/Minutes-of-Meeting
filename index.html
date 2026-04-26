@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaMind — Smart MoM Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --navy:#080c14;--navy2:#0d1420;--border:#1e2d44;--border2:#243450;
+      --electric:#4f8eff;--success:#3ecf8e;--warn:#f5a623;--danger:#ff5f5f;
+      --text:#e8edf5;--text2:#8a9ab8;--text3:#4a5a78;--card-bg:#0d1420;
+      --fh:'Syne',sans-serif;--fb:'Instrument Sans',sans-serif;--fm:'DM Mono',monospace;
+      --r:14px;--rs:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--navy);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+    .bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;opacity:.3;pointer-events:none}
+    .bg-glow{position:fixed;z-index:0;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,255,.08) 0%,transparent 70%);top:-200px;left:50%;transform:translateX(-50%);pointer-events:none}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:1px solid var(--border);backdrop-filter:blur(12px);background:rgba(8,12,20,.85);position:sticky;top:0;z-index:10}
+    .logo{display:flex;align-items:center;gap:12px;font-family:var(--fh);font-size:18px;font-weight:700}
+    .logo-mark{width:34px;height:34px;background:var(--electric);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;box-shadow:0 0 20px rgba(79,142,255,.4)}
+    .logo-sub{color:var(--text2);font-weight:400;font-size:14px;margin-left:2px}
+    /* User info in header */
+    .header-right{display:flex;align-items:center;gap:12px}
+    .user-chip{display:flex;align-items:center;gap:8px;background:rgba(79,142,255,.08);border:1px solid rgba(79,142,255,.2);padding:6px 14px;border-radius:20px;font-size:13px;color:var(--text2)}
+    .user-chip .avatar{width:22px;height:22px;background:var(--electric);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+    .btn-signout{background:transparent;border:1px solid var(--border2);color:var(--text3);padding:6px 12px;border-radius:var(--rs);font-size:12px;font-family:var(--fm);cursor:pointer;transition:all .2s}
+    .btn-signout:hover{border-color:var(--danger);color:var(--danger)}
+    .hero{position:relative;z-index:5;text-align:center;padding:64px 40px 48px;max-width:700px;margin:0 auto;animation:fadeUp .6s ease both}
+    .hero-tag{font-family:var(--fm);font-size:11px;color:var(--electric);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;opacity:.8}
+    .hero h1{font-family:var(--fh);font-size:clamp(40px,6vw,68px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
+    .accent{color:var(--electric);position:relative;display:inline-block}
+    .accent::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:3px;background:var(--electric);border-radius:2px;opacity:.4}
+    .hero-sub{color:var(--text2);font-size:15px;max-width:520px;margin:0 auto;line-height:1.7}
+    .hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+    .pill{font-family:var(--fm);font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid var(--border2);color:var(--text3)}
+    .pill.active-pill{border-color:rgba(79,142,255,.4);color:var(--electric);background:rgba(79,142,255,.06)}
+    main{position:relative;z-index:5;max-width:860px;margin:0 auto;padding:0 24px 80px;display:flex;flex-direction:column;gap:24px}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:28px;animation:fadeUp .5s ease both;transition:border-color .3s}
+    .card:hover{border-color:var(--border2)}
+    .card-header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .card-header h2{font-family:var(--fh);font-size:18px;font-weight:700;letter-spacing:-.3px;flex:1}
+    .step-badge{font-family:var(--fm);font-size:11px;color:var(--electric);background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.2);padding:3px 9px;border-radius:20px;white-space:nowrap}
+    .output-actions{display:flex;gap:8px}
+    .tracker-count{font-family:var(--fm);font-size:12px;color:var(--text3)}
+    .input-tabs{display:flex;gap:4px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);padding:4px;margin-bottom:18px;flex-wrap:wrap}
+    .tab{flex:1;min-width:80px;padding:8px 12px;background:transparent;border:none;border-radius:6px;color:var(--text2);font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .tab:hover{color:var(--text)}
+    .tab.active{background:var(--electric);color:#fff;font-weight:500;box-shadow:0 0 16px rgba(79,142,255,.3)}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    textarea{width:100%;min-height:180px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--fb);font-size:14px;line-height:1.7;padding:16px;resize:vertical;transition:border-color .2s;outline:none}
+    textarea:focus{border-color:var(--electric);box-shadow:0 0 0 3px rgba(79,142,255,.1)}
+    textarea::placeholder{color:var(--text3)}
+    .upload-zone{border:2px dashed var(--border2);border-radius:var(--rs);padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--electric);background:rgba(79,142,255,.04)}
+    .upload-icon{font-size:28px;margin-bottom:12px;opacity:.5}
+    .upload-zone p{color:var(--text2);margin-bottom:4px;font-size:15px}
+    .upload-zone small{font-size:12px;color:var(--text3)}
+    .upload-zone.video-zone{border-color:rgba(79,142,255,.35);background:rgba(79,142,255,.03)}
+    .upload-zone.video-zone .upload-icon{opacity:.8}
+    .video-formats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .fmt-badge{font-family:var(--fm);font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.05);color:var(--text3);border:1px solid var(--border)}
+    .fmt-badge.ok{color:var(--success);border-color:rgba(62,207,142,.2);background:rgba(62,207,142,.06)}
+    .file-preview{display:none;align-items:center;gap:12px;background:rgba(79,142,255,.06);border:1px solid rgba(79,142,255,.2);border-radius:var(--rs);padding:12px 16px;margin-top:12px}
+    .file-preview.show{display:flex}
+    .file-icon{font-size:20px}
+    .file-info{flex:1}
+    .file-name{font-size:13px;color:var(--text);font-weight:500}
+    .file-size{font-size:11px;color:var(--text3);font-family:var(--fm)}
+    .file-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px;transition:color .2s}
+    .file-remove:hover{color:var(--danger)}
+    .progress-wrap{display:none;margin-top:12px}
+    .progress-wrap.show{display:block}
+    .progress-label{font-family:var(--fm);font-size:11px;color:var(--text3);margin-bottom:6px}
+    .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--electric);border-radius:2px;transition:width .4s ease;width:0%}
+    .sample-list{display:flex;flex-direction:column;gap:8px}
+    .sample-btn{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);color:var(--text2);font-family:var(--fb);font-size:14px;padding:14px 18px;text-align:left;cursor:pointer;transition:all .2s}
+    .sample-btn:hover{border-color:var(--electric);color:var(--text);background:rgba(79,142,255,.05)}
+    .input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap}
+    .char-count{font-family:var(--fm);font-size:12px;color:var(--text3)}
+    .btn-primary{display:flex;align-items:center;gap:10px;background:var(--electric);color:#fff;border:none;border-radius:var(--rs);padding:12px 24px;font-family:var(--fh);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 0 24px rgba(79,142,255,.3)}
+    .btn-primary:hover{background:#3a7aff;transform:translateY(-1px);box-shadow:0 4px 30px rgba(79,142,255,.45)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--rs);padding:8px 16px;font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .2s}
+    .btn-ghost:hover{border-color:var(--electric);color:var(--text)}
+    .loading-section{display:flex;align-items:center;gap:20px;padding:28px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);animation:fadeUp .4s ease both}
+    .loading-orb{width:48px;height:48px;border-radius:50%;background:rgba(79,142,255,.1);border:2px solid var(--electric);animation:spin 1.5s linear infinite;flex-shrink:0;box-shadow:0 0 20px rgba(79,142,255,.3)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{display:flex;flex-direction:column;gap:6px;flex:1}
+    .loading-text span{font-size:14px;color:var(--text2)}
+    .loading-stage{font-family:var(--fm);font-size:11px;color:var(--electric);margin-bottom:2px}
+    .loading-dots{display:flex;gap:5px}
+    .loading-dots span{width:6px;height:6px;background:var(--electric);border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
+    .loading-dots span:nth-child(2){animation-delay:.2s}
+    .loading-dots span:nth-child(3){animation-delay:.4s}
+    @keyframes pulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+    .transcript-preview{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--rs);padding:14px 16px;font-size:13px;color:var(--text2);font-family:var(--fm);max-height:140px;overflow-y:auto;margin-top:12px;line-height:1.6;display:none}
+    .transcript-preview.show{display:block}
+    .transcript-label{font-family:var(--fm);font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;margin-top:14px;display:none}
+    .transcript-label.show{display:block}
+    .mom-output{font-size:14px;line-height:1.8;color:var(--text2)}
+    .mom-section{margin-bottom:24px}
+    .mom-section-title{font-family:var(--fh);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--electric);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .mom-section ul{list-style:none;padding:0}
+    .mom-section li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:10px;align-items:flex-start}
+    .mom-section li::before{content:'✦';color:var(--electric);font-size:10px;margin-top:4px;flex-shrink:0}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead tr{background:rgba(79,142,255,.06);border-bottom:1px solid var(--border)}
+    th{padding:12px 14px;text-align:left;font-family:var(--fm);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-weight:400}
+    td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2);vertical-align:middle}
+    tbody tr:hover{background:rgba(255,255,255,.02)}
+    .priority-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;font-family:var(--fm)}
+    .priority-high{background:rgba(255,95,95,.12);color:var(--danger);border:1px solid rgba(255,95,95,.2)}
+    .priority-medium{background:rgba(245,166,35,.12);color:var(--warn);border:1px solid rgba(245,166,35,.2)}
+    .priority-low{background:rgba(62,207,142,.12);color:var(--success);border:1px solid rgba(62,207,142,.2)}
+    .status-select{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;outline:none}
+    .email-form{display:flex;flex-direction:column;gap:16px}
+    .form-row{display:flex;flex-direction:column;gap:6px}
+    .form-row label{font-size:12px;font-family:var(--fm);color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+    .form-row input{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--fb);font-size:14px;padding:12px 14px;outline:none;transition:border-color .2s}
+    .form-row input:focus{border-color:var(--electric)}
+    .form-row input::placeholder{color:var(--text3)}
+    .email-preview{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--rs);padding:16px;font-size:13px;color:var(--text2);min-height:80px;font-family:var(--fm);white-space:pre-wrap;display:none}
+    .email-actions{display:flex;gap:10px;justify-content:flex-end}
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--border2);color:var(--text);padding:12px 24px;border-radius:30px;font-size:14px;z-index:100;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:toastIn .3s ease}
+    .toast.success{border-color:var(--success);color:var(--success)}
+    .toast.error{border-color:var(--danger);color:var(--danger)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    .hidden{display:none!important}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:600px){header{padding:16px 20px}.hero{padding:40px 20px 32px}main{padding:0 16px 60px}.card{padding:20px}.tab{font-size:12px;padding:7px 8px}.user-chip span:not(.avatar){display:none}}
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">N</div>
+    <span>NovaMind <span class="logo-sub">MoM AI</span></span>
+  </div>
+  <div class="header-right">
+    <div class="user-chip">
+      <div class="avatar" id="user-avatar">?</div>
+      <span id="user-name">Loading...</span>
+    </div>
+    <button class="btn-signout" onclick="signOut()">Sign Out</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">✦ HackXtreme'26 · NovaMind</div>
+  <h1>Record. Upload.<br/><span class="accent">Done.</span></h1>
+  <p class="hero-sub">Upload your screen recording or audio — we transcribe it with Groq Whisper and generate structured Minutes of Meeting automatically.</p>
+  <div class="hero-pills">
+    <span class="pill active-pill">🎙 Whisper Transcription</span>
+    <span class="pill active-pill">🤖 LLaMA 3 Analysis</span>
+    <span class="pill">📋 Auto MoM</span>
+    <span class="pill">✉ Email Dispatch</span>
+  </div>
+</section>
+
+<main>
+  <!-- Step 1: Input -->
+  <section class="card" id="input-section">
+    <div class="card-header">
+      <span class="step-badge">01</span>
+      <h2>Meeting Input</h2>
+    </div>
+    <div class="input-tabs">
+      <button class="tab active" data-tab="video">🎬 Video / Audio</button>
+      <button class="tab" data-tab="paste">📝 Paste Text</button>
+      <button class="tab" data-tab="textfile">📄 Text File</button>
+      <button class="tab" data-tab="sample">✦ Sample</button>
+    </div>
+    <!-- VIDEO / AUDIO TAB -->
+    <div class="tab-content active" id="tab-video">
+      <div class="upload-zone video-zone" id="video-zone">
+        <div class="upload-icon">🎬</div>
+        <p>Drop your screen recording or audio here</p>
+        <small>Supports MP4, MP3, WAV, M4A, WEBM — max 25MB</small>
+        <div class="video-formats" style="margin-top:14px">
+          <span class="fmt-badge ok">MP4</span><span class="fmt-badge ok">MP3</span>
+          <span class="fmt-badge ok">WAV</span><span class="fmt-badge ok">M4A</span>
+          <span class="fmt-badge ok">WEBM</span><span class="fmt-badge">Max 25MB</span>
+        </div>
+        <input type="file" id="video-input" accept="video/mp4,audio/mp3,audio/mpeg,audio/wav,audio/m4a,audio/webm,video/webm" hidden/>
+      </div>
+      <div class="file-preview" id="file-preview">
+        <span class="file-icon" id="file-icon">🎬</span>
+        <div class="file-info">
+          <div class="file-name" id="file-name">—</div>
+          <div class="file-size" id="file-size">—</div>
+        </div>
+        <button class="file-remove" onclick="removeFile()" title="Remove">✕</button>
+      </div>
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-label" id="progress-label">Uploading to Whisper...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="transcript-label" id="transcript-label">Transcribed text</div>
+      <div class="transcript-preview" id="transcript-preview"></div>
+    </div>
+    <!-- PASTE TAB -->
+    <div class="tab-content" id="tab-paste">
+      <textarea id="transcript-input" placeholder="Paste your meeting transcript here..."></textarea>
+    </div>
+    <!-- TEXT FILE TAB -->
+    <div class="tab-content" id="tab-textfile">
+      <div class="upload-zone" id="text-zone">
+        <div class="upload-icon">📄</div>
+        <p>Drop your .txt file here</p>
+        <small>or click to browse</small>
+        <input type="file" id="text-input" accept=".txt" hidden/>
+      </div>
+    </div>
+    <!-- SAMPLE TAB -->
+    <div class="tab-content" id="tab-sample">
+      <div class="sample-list">
+        <button class="sample-btn" data-sample="product">📱 Product Roadmap Meeting</button>
+        <button class="sample-btn" data-sample="sprint">🏃 Sprint Retrospective</button>
+        <button class="sample-btn" data-sample="client">🤝 Client Review Meeting</button>
+      </div>
+    </div>
+    <div class="input-footer">
+      <div class="char-count" id="char-count-wrap" style="display:none"><span id="char-count">0</span> characters</div>
+      <div style="flex:1"></div>
+      <button class="btn-primary" id="generate-btn" onclick="handleGenerate()">
+        <span id="btn-label">Transcribe &amp; Generate MoM</span><span>→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div id="loading-section" class="loading-section hidden">
+    <div class="loading-orb"></div>
+    <div class="loading-text">
+      <div class="loading-stage" id="loading-stage">STAGE 1 OF 2</div>
+      <span id="loading-msg">Sending to Whisper...</span>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- Step 2: MoM Output -->
+  <section class="card hidden" id="output-section">
+    <div class="card-header">
+      <span class="step-badge">02</span>
+      <h2>Minutes of Meeting</h2>
+      <div class="output-actions">
+        <button class="btn-ghost" onclick="copyMoM()">Copy</button>
+        <button class="btn-ghost" onclick="window.print()">Export PDF</button>
+      </div>
+    </div>
+    <div id="mom-output" class="mom-output"></div>
+  </section>
+
+  <!-- Step 3: Action Tracker -->
+  <section class="card hidden" id="tracker-section">
+    <div class="card-header">
+      <span class="step-badge">03</span>
+      <h2>Action Tracker</h2>
+      <span class="tracker-count" id="tracker-count">0 items</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action Item</th><th>Owner</th><th>Deadline</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody id="action-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Step 4: Email -->
+  <section class="card hidden" id="email-section">
+    <div class="card-header">
+      <span class="step-badge">04</span>
+      <h2>Email Dispatcher</h2>
+    </div>
+    <div class="email-form">
+      <div class="form-row">
+        <label>Recipients</label>
+        <input type="text" id="email-to" placeholder="john@company.com, sarah@company.com"/>
+      </div>
+      <div class="form-row">
+        <label>Subject</label>
+        <input type="text" id="email-subject" placeholder="Minutes of Meeting — [Date]"/>
+      </div>
+      <div class="email-preview" id="email-preview"></div>
+      <div class="email-actions">
+        <button class="btn-ghost" onclick="previewEmail()">Preview</button>
+        <button class="btn-primary" onclick="sendEmail()"><span>Send via Email</span><span>✉</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  🔒 SESSION GUARD — runs before anything else
+//  Redirects to auth.html if not logged in
+// ════════════════════════════════════════════════
+(function() {
+  const token = localStorage.getItem('novamind_token');
+  if (!token) { window.location.href = 'auth.html'; return; }
+  // Verify with backend
+  fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(r => { if (!r.ok) { localStorage.removeItem('novamind_token'); window.location.href = 'auth.html'; } })
+    .catch(() => { /* offline — allow cached token */ });
+})();
+
+// ── Sign out ──
+function signOut() {
+  localStorage.removeItem('novamind_token');
+  localStorage.removeItem('novamind_user');
+  window.location.href = 'auth.html';
+}
+
+// ── Show user in header ──
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('novamind_user') || '{}');
+    if (user.firstName) {
+      document.getElementById('user-name').textContent = user.firstName + ' ' + (user.lastName || '');
+      document.getElementById('user-avatar').textContent = user.firstName[0].toUpperCase();
+    }
+  } catch(e) {}
+});
+
+// ── Auth helper ──
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + localStorage.getItem('novamind_token') };
+}
+
+// ── State ──
+let currentTab      = 'video';
+let selectedFile    = null;
+let transcribedText = '';
+
+// ── Samples ──
+const SAMPLES = {
+  product:`[Product Roadmap Meeting — 14th March 2026]
+Attendees: Priya (PM), Arjun (Dev Lead), Meena (Design), Ravi (QA)
+
+Priya: Good morning everyone. Today we need to finalize Q2 roadmap priorities.
+Arjun: Mobile app performance should be top priority. We're seeing 3-second load times on Android.
+Meena: I also have the new onboarding designs ready — ship in April or May?
+Priya: Target April 15th for onboarding. Arjun, mobile perf fix by April 10th?
+Arjun: Yes, Karthik will lead that sprint.
+Ravi: I need 3 days for regression testing after the fix. April 13th for QA.
+Priya: Payment gateway upgrade — Ravi, when can we test?
+Ravi: Start testing April 20th, assuming dev completes by April 17th.
+Arjun: April 17th is doable. Sneha handles payment integration.
+Meena: Dark mode — push to Q3?
+Priya: Yes, move dark mode to Q3. Focus on performance and onboarding now.
+Arjun: I'll update the sprint board today.
+Priya: Let's meet again next Friday. Thank you all!`,
+  sprint:`[Sprint Retrospective — Sprint 24 — 10th April 2026]
+Attendees: Karthik, Sneha, Dinesh, Scrum Master Lakshmi, PM Vijay
+
+Lakshmi: What went well this sprint?
+Karthik: CI/CD improvements — deployments are 40% faster.
+Sneha: Design-dev collaboration was smooth. No last-minute surprises.
+Dinesh: Code review process worked well.
+Lakshmi: What could be improved?
+Karthik: Better estimation needed. Underestimated auth module by 3 days.
+Sneha: Daily standups too long — should timebox to 15 minutes.
+Dinesh: Documentation keeps slipping.
+Vijay: Action items: Karthik creates estimation templates by April 17th. Sneha facilitates shorter standups. Dinesh owns documentation — 30 minutes daily.
+Karthik: Need design mockups for dashboard before Sprint 25.
+Vijay: Design delivers mockups by April 15th. Meena is on it.`,
+  client:`[Client Review Meeting — ABC Corp — 8th April 2026]
+Attendees: Mr. Daniel (CTO), Ms. Anya (Product Head), Varsha (Account Manager), Rahul (Tech Lead)
+
+Varsha: Excited to present Phase 1 deliverables.
+Daniel: Overall impressed, but concerned about the reporting module.
+Anya: Export is slower than expected — 8 seconds per report.
+Rahul: Database query issue. Fix in 5 days, deployed by April 18th.
+Daniel: Must be resolved before board presentation April 25th.
+Varsha: Status update by April 16th confirming fix is in QA.
+Anya: Can we add a date-range filter too?
+Rahul: Small enhancement — included in same deployment.
+Daniel: Phase 2 timeline?
+Varsha: Kickoff May 1st. Detailed plan by April 22nd.
+Daniel: API documentation needs updating.
+Rahul: Technical writer assigned — done by April 20th.
+Varsha: Next review May 5th.`
+};
+
+// ── Tab switching ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    currentTab = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-'+currentTab).classList.add('active');
+    updateBtnLabel();
+    const ccw = document.getElementById('char-count-wrap');
+    ccw.style.display = (currentTab==='paste'||currentTab==='textfile'||currentTab==='sample') ? 'block' : 'none';
+  });
+});
+
+function updateBtnLabel() {
+  document.getElementById('btn-label').textContent = (currentTab==='video') ? 'Transcribe & Generate MoM' : 'Generate MoM';
+}
+
+const txInput = document.getElementById('transcript-input');
+txInput.addEventListener('input', () => {
+  document.getElementById('char-count').textContent = txInput.value.length.toLocaleString();
+});
+
+document.querySelectorAll('.sample-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.sample;
+    txInput.value = SAMPLES[key];
+    document.getElementById('char-count').textContent = SAMPLES[key].length.toLocaleString();
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+    document.querySelector('[data-tab="paste"]').classList.add('active');
+    document.getElementById('tab-paste').classList.add('active');
+    currentTab = 'paste'; updateBtnLabel();
+    document.getElementById('char-count-wrap').style.display = 'block';
+    showToast('Sample loaded!');
+  });
+});
+
+// Text file
+const textZone=document.getElementById('text-zone'),textInput=document.getElementById('text-input');
+textZone.addEventListener('click',()=>textInput.click());
+textZone.addEventListener('dragover',e=>{e.preventDefault();textZone.classList.add('dragover');});
+textZone.addEventListener('dragleave',()=>textZone.classList.remove('dragover'));
+textZone.addEventListener('drop',e=>{e.preventDefault();textZone.classList.remove('dragover');handleTextFile(e.dataTransfer.files[0]);});
+textInput.addEventListener('change',()=>handleTextFile(textInput.files[0]));
+function handleTextFile(file){if(!file)return;const r=new FileReader();r.onload=e=>{txInput.value=e.target.result;document.getElementById('char-count').textContent=e.target.result.length.toLocaleString();document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));document.querySelector('[data-tab="paste"]').classList.add('active');document.getElementById('tab-paste').classList.add('active');currentTab='paste';updateBtnLabel();document.getElementById('char-count-wrap').style.display='block';showToast('File "'+file.name+'" loaded!');};r.readAsText(file);}
+
+// Video/audio
+const videoZone=document.getElementById('video-zone'),videoInput=document.getElementById('video-input');
+videoZone.addEventListener('click',()=>videoInput.click());
+videoZone.addEventListener('dragover',e=>{e.preventDefault();videoZone.classList.add('dragover');});
+videoZone.addEventListener('dragleave',()=>videoZone.classList.remove('dragover'));
+videoZone.addEventListener('drop',e=>{e.preventDefault();videoZone.classList.remove('dragover');handleVideoFile(e.dataTransfer.files[0]);});
+videoInput.addEventListener('change',()=>handleVideoFile(videoInput.files[0]));
+function handleVideoFile(file){if(!file)return;const maxSize=25*1024*1024;if(file.size>maxSize){showToast('File too large! Max 25MB.','error');return;}const ext=file.name.split('.').pop().toLowerCase();if(!['mp4','mp3','wav','m4a','webm','mpeg'].includes(ext)){showToast('Unsupported format.','error');return;}selectedFile=file;document.getElementById('file-icon').textContent=ext==='mp3'||ext==='wav'||ext==='m4a'?'🎵':'🎬';document.getElementById('file-name').textContent=file.name;document.getElementById('file-size').textContent=formatSize(file.size);document.getElementById('file-preview').classList.add('show');document.getElementById('transcript-preview').classList.remove('show');document.getElementById('transcript-label').classList.remove('show');transcribedText='';showToast('File ready!');}
+function removeFile(){selectedFile=null;transcribedText='';videoInput.value='';document.getElementById('file-preview').classList.remove('show');document.getElementById('progress-wrap').classList.remove('show');document.getElementById('transcript-preview').classList.remove('show');document.getElementById('transcript-label').classList.remove('show');}
+function formatSize(bytes){if(bytes<1024*1024)return(bytes/1024).toFixed(1)+' KB';return(bytes/(1024*1024)).toFixed(1)+' MB';}
+
+// Loading
+let loadInt;
+function setStage(s,m){document.getElementById('loading-stage').textContent=s;document.getElementById('loading-msg').textContent=m;}
+const momMsgs=["Extracting key decisions...","Identifying action items...","Assigning priorities...","Structuring MoM report...","Almost done..."];
+function startMomMessages(){let i=0;loadInt=setInterval(()=>{i=(i+1)%momMsgs.length;document.getElementById('loading-msg').textContent=momMsgs[i];},1800);}
+function stopMessages(){clearInterval(loadInt);}
+
+// ── Main handler ──
+async function handleGenerate() {
+  if (currentTab === 'video') {
+    if (!selectedFile) { showToast('Please upload a video or audio file!', 'error'); return; }
+    await transcribeAndGenerate();
+  } else {
+    const text = txInput.value.trim();
+    if (!text)          { showToast('Please enter a transcript!', 'error'); return; }
+    if (text.length<50) { showToast('Transcript too short!', 'error'); return; }
+    await generateMoMFromText(text);
+  }
+}
+
+// ── STEP 1: Transcribe via backend proxy ──
+async function transcribeAndGenerate() {
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  document.getElementById('loading-section').classList.remove('hidden');
+  ['output-section','tracker-section','email-section'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+
+  const pw=document.getElementById('progress-wrap'),pf=document.getElementById('progress-fill'),pl=document.getElementById('progress-label');
+  pw.classList.add('show'); pl.textContent='Sending to Groq Whisper...'; pf.style.width='0%';
+  setStage('STAGE 1 OF 2','Transcribing audio with Whisper...');
+
+  let prog=0;
+  const progInt=setInterval(()=>{prog=Math.min(prog+Math.random()*8,78);pf.style.width=prog+'%';},300);
+
+  try {
+    const formData = new FormData();
+    formData.append('file', selectedFile, selectedFile.name);
+
+    // ✅ Calls YOUR backend — API key is hidden server-side
+    const sttRes = await fetch('/api/transcribe', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: formData
+    });
+
+    clearInterval(progInt); pf.style.width='90%';
+
+    if (!sttRes.ok) {
+      const e = await sttRes.json();
+      if (sttRes.status === 401) { signOut(); return; }
+      throw new Error(e.error || 'Transcription failed.');
+    }
+
+    const data = await sttRes.json();
+    transcribedText = data.transcript;
+    pf.style.width='100%'; pl.textContent='Transcription complete!';
+
+    document.getElementById('transcript-label').classList.add('show');
+    const tp=document.getElementById('transcript-preview');
+    tp.textContent=transcribedText; tp.classList.add('show');
+    showToast('Transcribed! Now generating MoM...','success');
+    await generateMoMFromText(transcribedText, true);
+
+  } catch(err) {
+    clearInterval(progInt); stopMessages();
+    document.getElementById('loading-section').classList.add('hidden');
+    btn.disabled=false;
+    showToast('Error: '+err.message,'error');
+  }
+}
+
+// ── STEP 2: Generate MoM via backend proxy ──
+async function generateMoMFromText(transcript, isFromVideo=false) {
+  const btn=document.getElementById('generate-btn');
+  btn.disabled=true;
+  document.getElementById('loading-section').classList.remove('hidden');
+  ['output-section','tracker-section','email-section'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  setStage(isFromVideo?'STAGE 2 OF 2':'GENERATING','Analyzing transcript...');
+  startMomMessages();
+
+  try {
+    // ✅ Calls YOUR backend — API key is hidden server-side
+    const res = await fetch('/api/generate-mom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ transcript })
+    });
+
+    if (!res.ok) {
+      const e=await res.json();
+      if (res.status===401) { signOut(); return; }
+      throw new Error(e.error||'MoM generation failed.');
+    }
+
+    const data = await res.json();
+    const mom  = data.mom;
+    window.currentMoM = mom;
+
+    stopMessages();
+    document.getElementById('loading-section').classList.add('hidden');
+    renderMoM(mom);
+    renderActions(mom.action_items||[]);
+    document.getElementById('email-section').classList.remove('hidden');
+    document.getElementById('email-subject').value='Minutes of Meeting — '+(mom.meeting_title||'Team Meeting')+' — '+(mom.date||new Date().toLocaleDateString());
+    btn.disabled=false;
+    showToast('MoM generated successfully!','success');
+
+  } catch(err) {
+    stopMessages();
+    document.getElementById('loading-section').classList.add('hidden');
+    btn.disabled=false;
+    showToast('Error: '+err.message,'error');
+  }
+}
+
+function renderMoM(mom){const sections=[{title:'Meeting Details',items:['Title: '+(mom.meeting_title||'N/A'),'Date: '+(mom.date||'N/A'),'Attendees: '+(mom.attendees||[]).join(', '),mom.next_meeting?'Next Meeting: '+mom.next_meeting:null].filter(Boolean)},{title:'Agenda',items:mom.agenda||[]},{title:'Discussion Points',items:mom.discussion_points||[]},{title:'Decisions Made',items:mom.decisions||[]}];document.getElementById('mom-output').innerHTML=sections.map(s=>'<div class="mom-section"><div class="mom-section-title">'+s.title+'</div><ul>'+s.items.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>').join('');document.getElementById('output-section').classList.remove('hidden');}
+
+function renderActions(items){const section=document.getElementById('tracker-section');if(!items.length){section.classList.add('hidden');return;}document.getElementById('tracker-count').textContent=items.length+' item'+(items.length!==1?'s':'');document.getElementById('action-tbody').innerHTML=items.map((item,i)=>{const p=(item.priority||'Medium').toLowerCase();const pc='priority-'+(p==='high'?'high':p==='low'?'low':'medium');return'<tr id="row-'+i+'"><td>'+(item.task||'—')+'</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;background:var(--electric);border-radius:50%"></span>'+(item.owner||'—')+'</span></td><td><span style="font-family:var(--fm);font-size:12px">'+(item.deadline||'—')+'</span></td><td><span class="priority-badge '+pc+'">'+(item.priority||'Medium')+'</span></td><td><select class="status-select" onchange="updateStatus('+i+',this.value)" id="status-'+i+'"><option value="pending">⏳ Pending</option><option value="inprogress">🔄 In Progress</option><option value="done">✅ Done</option></select></td></tr>';}).join('');section.classList.remove('hidden');}
+
+function updateStatus(i,v){try{const s=JSON.parse(localStorage.getItem('novamind_statuses')||'{}');s[i]=v;localStorage.setItem('novamind_statuses',JSON.stringify(s));}catch(e){}const row=document.getElementById('row-'+i);if(row)row.style.opacity=v==='done'?'0.55':'1';}
+
+function buildEmailBody(mom){const L=['MINUTES OF MEETING','='.repeat(50),'','Meeting Title : '+(mom.meeting_title||''),'Date          : '+(mom.date||''),'Attendees     : '+(mom.attendees||[]).join(', '),''];if(mom.agenda?.length){L.push('AGENDA','-'.repeat(30));mom.agenda.forEach((a,i)=>L.push('  '+(i+1)+'. '+a));L.push('');}if(mom.decisions?.length){L.push('DECISIONS MADE','-'.repeat(30));mom.decisions.forEach((d,i)=>L.push('  '+(i+1)+'. '+d));L.push('');}if(mom.action_items?.length){L.push('ACTION ITEMS','-'.repeat(30));mom.action_items.forEach((a,i)=>{L.push('  '+(i+1)+'. '+a.task);L.push('     Owner: '+a.owner+' | Deadline: '+a.deadline+' | Priority: '+a.priority);L.push('');});}if(mom.next_meeting)L.push('NEXT MEETING: '+mom.next_meeting,'');L.push('='.repeat(50),"Generated by NovaMind MoM AI");return L.join('\n');}
+
+function previewEmail(){const p=document.getElementById('email-preview');p.textContent=buildEmailBody(window.currentMoM);p.style.display='block';showToast('Preview ready!');}
+
+async function sendEmail(){
+  if(!window.currentMoM){showToast('Generate MoM first!','error');return;}
+  const to=document.getElementById('email-to').value.trim();
+  if(!to){showToast('Enter recipient email!','error');return;}
+  try {
+    // ✅ Email sent via backend — credentials hidden server-side
+    const res = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({
+        to,
+        subject: document.getElementById('email-subject').value,
+        body: buildEmailBody(window.currentMoM)
+      })
+    });
+    const data = await res.json();
+    if (res.ok) showToast('Mail sent successfully ✅','success');
+    else showToast('Failed: '+data.error,'error');
+  } catch(e) { showToast('Email send failed.','error'); }
+}
+
+function copyMoM(){if(!window.currentMoM)return;navigator.clipboard.writeText(buildEmailBody(window.currentMoM)).then(()=>showToast('Copied!','success'));}
+
+function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'');t.classList.remove('hidden');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.add('hidden'),3500);}
+</script>
+</body>
+</html>

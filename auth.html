@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaMind — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --navy:#080c14;--navy2:#0d1420;--border:#1e2d44;--border2:#243450;
+      --electric:#4f8eff;--success:#3ecf8e;--warn:#f5a623;--danger:#ff5f5f;
+      --text:#e8edf5;--text2:#8a9ab8;--text3:#4a5a78;--card-bg:#0d1420;
+      --fh:'Syne',sans-serif;--fb:'Instrument Sans',sans-serif;--fm:'DM Mono',monospace;
+      --r:14px;--rs:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--navy);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+    .bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;opacity:.3;pointer-events:none}
+    .bg-glow{position:fixed;z-index:0;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,255,.1) 0%,transparent 70%);top:-250px;left:50%;transform:translateX(-50%);pointer-events:none}
+    .bg-glow2{position:fixed;z-index:0;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,142,.05) 0%,transparent 70%);bottom:-100px;right:-100px;pointer-events:none}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:1px solid var(--border);backdrop-filter:blur(12px);background:rgba(8,12,20,.85);position:relative;z-index:10}
+    .logo{display:flex;align-items:center;gap:12px;font-family:var(--fh);font-size:18px;font-weight:700;text-decoration:none;color:var(--text)}
+    .logo-mark{width:34px;height:34px;background:var(--electric);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;box-shadow:0 0 20px rgba(79,142,255,.4)}
+    .logo-sub{color:var(--text2);font-weight:400;font-size:14px;margin-left:2px}
+    .header-badge{font-family:var(--fm);font-size:11px;color:var(--text3);border:1px solid var(--border2);padding:5px 12px;border-radius:20px}
+    .page{position:relative;z-index:5;flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px}
+    .auth-wrap{width:100%;max-width:460px;animation:fadeUp .6s ease both}
+    .auth-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:36px}
+    .auth-tag{font-family:var(--fm);font-size:11px;color:var(--electric);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;opacity:.8;display:flex;align-items:center;gap:6px}
+    .auth-tag::before{content:'';width:20px;height:1px;background:var(--electric);opacity:.6}
+    .auth-title{font-family:var(--fh);font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+    .auth-sub{color:var(--text2);font-size:14px;margin-bottom:28px}
+    .accent{color:var(--electric)}
+    .auth-toggle{display:flex;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);padding:4px;margin-bottom:28px;gap:4px}
+    .toggle-btn{flex:1;padding:9px 12px;background:transparent;border:none;border-radius:6px;color:var(--text2);font-family:var(--fb);font-size:14px;cursor:pointer;transition:all .2s;font-weight:500}
+    .toggle-btn:hover{color:var(--text)}
+    .toggle-btn.active{background:var(--electric);color:#fff;box-shadow:0 0 16px rgba(79,142,255,.3)}
+    .auth-form{display:flex;flex-direction:column;gap:18px}
+    .form-group{display:flex;flex-direction:column;gap:7px}
+    .form-group label{font-family:var(--fm);font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+    .input-wrap{position:relative}
+    .input-wrap input{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--fb);font-size:14px;padding:12px 14px 12px 44px;outline:none;transition:all .2s}
+    .input-wrap input:focus{border-color:var(--electric);box-shadow:0 0 0 3px rgba(79,142,255,.1)}
+    .input-wrap input::placeholder{color:var(--text3)}
+    .input-wrap input.error{border-color:var(--danger)}
+    .input-wrap input.valid{border-color:var(--success)}
+    .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;opacity:.5}
+    .input-right{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;opacity:.4;transition:opacity .2s;font-size:14px;background:none;border:none;color:var(--text);padding:0}
+    .input-right:hover{opacity:.8}
+    .field-error{font-size:11px;color:var(--danger);font-family:var(--fm);display:none}
+    .field-error.show{display:block}
+    .strength-wrap{display:none;margin-top:8px}
+    .strength-wrap.show{display:block}
+    .strength-bars{display:flex;gap:4px;margin-bottom:4px}
+    .strength-bar{height:3px;flex:1;border-radius:2px;background:var(--border);transition:background .3s}
+    .strength-label{font-family:var(--fm);font-size:10px;color:var(--text3)}
+    .name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .forgot-link{text-align:right;margin-top:-10px}
+    .forgot-link a{font-family:var(--fm);font-size:11px;color:var(--text3);text-decoration:none;transition:color .2s}
+    .forgot-link a:hover{color:var(--electric)}
+    .terms-check{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--text2)}
+    .terms-check input[type=checkbox]{accent-color:var(--electric);width:14px;height:14px;margin-top:3px;flex-shrink:0;cursor:pointer}
+    .terms-check a{color:var(--electric);text-decoration:none}
+    .btn-primary{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--electric);color:#fff;border:none;border-radius:var(--rs);padding:13px 24px;font-family:var(--fh);font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 0 24px rgba(79,142,255,.3);margin-top:4px}
+    .btn-primary:hover{background:#3a7aff;transform:translateY(-1px);box-shadow:0 4px 30px rgba(79,142,255,.45)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn-primary .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;display:none}
+    .btn-primary.loading .spinner{display:block}
+    .btn-primary.loading .btn-text{opacity:.7}
+    .form-footer{text-align:center;margin-top:6px;font-size:13px;color:var(--text2)}
+    .form-footer a{color:var(--electric);text-decoration:none;font-weight:500}
+    .server-error{display:none;background:rgba(255,95,95,.06);border:1px solid rgba(255,95,95,.2);border-radius:var(--rs);padding:12px 16px;font-size:13px;color:var(--danger);margin-bottom:16px;font-family:var(--fm)}
+    .server-error.show{display:block}
+    .panel{display:none}.panel.active{display:block}
+    .success-orb{width:64px;height:64px;background:rgba(62,207,142,.1);border:2px solid var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+    .success-title{font-family:var(--fh);font-size:22px;font-weight:800;margin-bottom:8px;text-align:center}
+    .success-sub{color:var(--text2);font-size:14px;margin-bottom:16px;text-align:center}
+    .success-user{font-family:var(--fm);font-size:11px;color:var(--electric);background:rgba(79,142,255,.08);border:1px solid rgba(79,142,255,.2);padding:5px 14px;border-radius:20px;display:block;text-align:center;margin-bottom:16px}
+    .redirect-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px}
+    .redirect-fill{height:100%;background:var(--electric);width:0%;transition:width 3s linear;border-radius:2px}
+    .security-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+    .sec-badge{font-family:var(--fm);font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text3);display:flex;align-items:center;gap:5px}
+    .sec-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--success)}
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--border2);color:var(--text);padding:12px 24px;border-radius:30px;font-size:14px;z-index:100;box-shadow:0 8px 32px rgba(0,0,0,.4);display:none;white-space:nowrap}
+    .toast.success{border-color:var(--success);color:var(--success)}
+    .toast.error{border-color:var(--danger);color:var(--danger)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+    @media(max-width:500px){header{padding:16px 20px}.auth-card{padding:24px}.name-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-glow2"></div>
+<header>
+  <a class="logo" href="#"><div class="logo-mark">N</div><span>NovaMind <span class="logo-sub">MoM AI</span></span></a>
+  <div class="header-badge">HackXtreme'26 · Auth</div>
+</header>
+<div class="page">
+  <div class="auth-wrap">
+    <div class="auth-card" id="auth-card">
+      <div class="auth-toggle">
+        <button class="toggle-btn active" id="signin-toggle" onclick="switchPanel('signin')">Sign In</button>
+        <button class="toggle-btn" id="signup-toggle" onclick="switchPanel('signup')">Create Account</button>
+      </div>
+      <!-- SIGN IN -->
+      <div class="panel active" id="panel-signin">
+        <div class="auth-tag">✦ Welcome back</div>
+        <h1 class="auth-title">Sign in to <span class="accent">NovaMind</span></h1>
+        <p class="auth-sub">Generate AI-powered Minutes of Meeting instantly.</p>
+        <div class="server-error" id="si-server-err"></div>
+        <div class="auth-form">
+          <div class="form-group">
+            <label>📧 Email address</label>
+            <div class="input-wrap"><span class="input-icon">✉</span><input type="email" id="si-email" placeholder="you@company.com"/></div>
+            <span class="field-error" id="si-email-err">Please enter a valid email.</span>
+          </div>
+          <div class="form-group">
+            <label>🔑 Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="si-password" placeholder="Your password"/>
+              <button class="input-right" onclick="toggleVis('si-password',this)">👁</button>
+            </div>
+            <span class="field-error" id="si-pass-err">Password required.</span>
+          </div>
+          <div class="forgot-link"><a href="#" onclick="showForgot(event)">Forgot password?</a></div>
+          <button class="btn-primary" id="signin-btn" onclick="handleSignIn()">
+            <span class="btn-text">Sign In</span><div class="spinner"></div><span>→</span>
+          </button>
+        </div>
+        <div class="form-footer">No account? <a href="#" onclick="switchPanel('signup');return false">Sign up free</a></div>
+      </div>
+      <!-- SIGN UP -->
+      <div class="panel" id="panel-signup">
+        <div class="auth-tag">✦ Get started free</div>
+        <h1 class="auth-title">Join <span class="accent">NovaMind</span></h1>
+        <p class="auth-sub">Your AI meeting assistant — no credit card needed.</p>
+        <div class="server-error" id="su-server-err"></div>
+        <div class="auth-form">
+          <div class="name-row">
+            <div class="form-group">
+              <label>First name</label>
+              <div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="su-first" placeholder="Priya"/></div>
+              <span class="field-error" id="su-first-err">Required.</span>
+            </div>
+            <div class="form-group">
+              <label>Last name</label>
+              <div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="su-last" placeholder="Sharma"/></div>
+              <span class="field-error" id="su-last-err">Required.</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>📧 Work email</label>
+            <div class="input-wrap"><span class="input-icon">✉</span><input type="email" id="su-email" placeholder="you@company.com"/></div>
+            <span class="field-error" id="su-email-err">Enter a valid email.</span>
+          </div>
+          <div class="form-group">
+            <label>🔑 Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="su-password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/>
+              <button class="input-right" onclick="toggleVis('su-password',this)">👁</button>
+            </div>
+            <span class="field-error" id="su-pass-err">Min. 8 characters required.</span>
+            <div class="strength-wrap" id="strength-wrap">
+              <div class="strength-bars">
+                <div class="strength-bar" id="sb1"></div><div class="strength-bar" id="sb2"></div>
+                <div class="strength-bar" id="sb3"></div><div class="strength-bar" id="sb4"></div>
+              </div>
+              <span class="strength-label" id="strength-label">Weak</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🔑 Confirm password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span><input type="password" id="su-confirm" placeholder="Repeat password"/>
+              <button class="input-right" onclick="toggleVis('su-confirm',this)">👁</button>
+            </div>
+            <span class="field-error" id="su-confirm-err">Passwords don't match.</span>
+          </div>
+          <label class="terms-check">
+            <input type="checkbox" id="su-terms"/>
+            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</span>
+          </label>
+          <span class="field-error" id="su-terms-err">You must agree to continue.</span>
+          <button class="btn-primary" id="signup-btn" onclick="handleSignUp()">
+            <span class="btn-text">Create Account</span><div class="spinner"></div><span>→</span>
+          </button>
+        </div>
+        <div class="form-footer">Already have an account? <a href="#" onclick="switchPanel('signin');return false">Sign in</a></div>
+      </div>
+      <!-- SUCCESS -->
+      <div class="panel" id="panel-success">
+        <div style="text-align:center;padding:12px 0">
+          <div class="success-orb">✓</div>
+          <h2 class="success-title" id="success-title">Welcome!</h2>
+          <p class="success-sub" id="success-sub">You are authenticated.</p>
+          <span class="success-user" id="success-user-tag">—</span>
+          <p style="font-size:13px;color:var(--text3);font-family:var(--fm)">Redirecting to app...</p>
+          <div class="redirect-bar"><div class="redirect-fill" id="redirect-fill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="security-row">
+      <span class="sec-badge"><span class="dot"></span> bcrypt Hashing</span>
+      <span class="sec-badge"><span class="dot"></span> JWT Sessions</span>
+      <span class="sec-badge"><span class="dot"></span> Rate Limited</span>
+      <span class="sec-badge"><span class="dot"></span> API Key Hidden</span>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const API = '';
+function switchPanel(p){['signin','signup'].forEach(x=>{document.getElementById('panel-'+x).classList.remove('active');document.getElementById(x+'-toggle').classList.remove('active');});document.getElementById('panel-'+p).classList.add('active');document.getElementById(p+'-toggle').classList.add('active');clearErrors();}
+function toggleVis(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function clearErrors(){document.querySelectorAll('.field-error').forEach(e=>e.classList.remove('show'));document.querySelectorAll('.server-error').forEach(e=>{e.classList.remove('show');e.textContent='';});document.querySelectorAll('.input-wrap input').forEach(i=>i.classList.remove('error','valid'));}
+function setErr(id,msg){const e=document.getElementById(id);if(e){e.textContent=msg;e.classList.add('show');}}
+function markInput(id,state){const i=document.getElementById(id);if(i){i.classList.remove('error','valid');if(state)i.classList.add(state);}}
+function setServerErr(id,msg){const e=document.getElementById(id);if(e){e.textContent='⚠ '+msg;e.classList.add('show');}}
+function setLoading(id,on){const b=document.getElementById(id);b.classList.toggle('loading',on);b.disabled=on;}
+function checkStrength(pw){const wrap=document.getElementById('strength-wrap'),lbl=document.getElementById('strength-label');if(!pw){wrap.classList.remove('show');return;}wrap.classList.add('show');let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw)&&/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;const c=['','#ff5f5f','#f5a623','#4f8eff','#3ecf8e'],l=['','Weak','Fair','Good','Strong'];for(let i=1;i<=4;i++)document.getElementById('sb'+i).style.background=i<=s?c[s]:'var(--border)';lbl.textContent=l[s]||'';lbl.style.color=c[s]||'var(--text3)';}
+async function handleSignIn(){clearErrors();const email=document.getElementById('si-email').value.trim().toLowerCase(),pass=document.getElementById('si-password').value;let ok=true;if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){setErr('si-email-err','Enter a valid email.');markInput('si-email','error');ok=false;}if(!pass){setErr('si-pass-err','Password required.');markInput('si-password','error');ok=false;}if(!ok)return;setLoading('signin-btn',true);try{const res=await fetch(API+'/api/auth/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});const data=await res.json();if(!res.ok){setServerErr('si-server-err',data.error||'Sign in failed.');return;}localStorage.setItem('novamind_token',data.token);localStorage.setItem('novamind_user',JSON.stringify(data.user));showSuccess('Welcome back, '+data.user.firstName+'!','Launching NovaMind...',data.user.email);}catch(e){setServerErr('si-server-err','Cannot connect to server. Is it running?');}finally{setLoading('signin-btn',false);}}
+async function handleSignUp(){clearErrors();const first=document.getElementById('su-first').value.trim(),last=document.getElementById('su-last').value.trim(),email=document.getElementById('su-email').value.trim().toLowerCase(),pass=document.getElementById('su-password').value,confirm=document.getElementById('su-confirm').value,terms=document.getElementById('su-terms').checked;let ok=true;if(!first){setErr('su-first-err','Required.');markInput('su-first','error');ok=false;}if(!last){setErr('su-last-err','Required.');markInput('su-last','error');ok=false;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){setErr('su-email-err','Enter a valid email.');markInput('su-email','error');ok=false;}if(pass.length<8){setErr('su-pass-err','Min. 8 characters required.');markInput('su-password','error');ok=false;}if(pass!==confirm){setErr('su-confirm-err',"Passwords don't match.");markInput('su-confirm','error');ok=false;}if(!terms){setErr('su-terms-err','You must agree to continue.');ok=false;}if(!ok)return;setLoading('signup-btn',true);try{const res=await fetch(API+'/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({firstName:first,lastName:last,email,password:pass})});const data=await res.json();if(!res.ok){setServerErr('su-server-err',data.error||'Sign up failed.');return;}localStorage.setItem('novamind_token',data.token);localStorage.setItem('novamind_user',JSON.stringify(data.user));showSuccess('Welcome, '+data.user.firstName+'!','Account created. Launching NovaMind...',data.user.email);}catch(e){setServerErr('su-server-err','Cannot connect to server. Is it running?');}finally{setLoading('signup-btn',false);}}
+function showForgot(e){e.preventDefault();const email=document.getElementById('si-email').value.trim();if(!email){showToast('Enter your email first.','error');return;}fetch(API+'/api/auth/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}).then(()=>showToast('Reset link sent to '+email+' 📧','success'));}
+function showSuccess(title,sub,email){['signin','signup'].forEach(p=>document.getElementById('panel-'+p).classList.remove('active'));document.getElementById('panel-success').classList.add('active');document.getElementById('success-title').textContent=title;document.getElementById('success-sub').textContent=sub;document.getElementById('success-user-tag').textContent=email;requestAnimationFrame(()=>{document.getElementById('redirect-fill').style.width='100%';});setTimeout(()=>{window.location.href='index.html';},3200);}
+function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'');t.style.display='block';clearTimeout(t._to);t._to=setTimeout(()=>t.style.display='none',3500);}
+window.addEventListener('DOMContentLoaded',()=>{const token=localStorage.getItem('novamind_token');if(token){fetch(API+'/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.ok?window.location.href='index.html':localStorage.removeItem('novamind_token')).catch(()=>{}); }});
+</script>
+</body>
+</html>
